@@ -3,6 +3,7 @@ APPROACHES = ["N", "E", "S", "W"]                     # action i = green for APP
 LANES = [f"{a}2C_{i}" for a in "nesw" for i in (0, 1)]  # incoming SUMO lane IDs
 DECISION_S, MIN_GREEN_S, YELLOW_S, ALL_RED_S = 5, 10, 3, 2
 EPISODE_S = 3600
+FORCE_AFTER_S, BUFFER_S = 5, 5  # ambulance: force green after / hold after it clears
 BETA = 5.0            # penalty per second of ambulance waiting
 REWARD_SCALE = 100.0  # keeps rewards small for stable training
 MAX_QUEUE, MAX_WAIT, MAX_SINCE, DETECT_M = 40, 300.0, 60.0, 150.0

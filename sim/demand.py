@@ -6,7 +6,8 @@ from .build_network import ARMS, NET_DIR
 TYPES = {"car": ("passenger", 4.3, 1.8, 13.9, 2.0, "center"),
          "twowheeler": ("motorcycle", 2.0, 0.7, 13.9, 0.8, "compact"),
          "auto": ("passenger", 2.8, 1.4, 11.1, 1.0, "compact"),
-         "bus": ("bus", 11.0, 2.5, 11.1, 2.5, "center")}
+         "bus": ("bus", 11.0, 2.5, 11.1, 2.5, "center"),
+         "ambulance": ("emergency", 6.0, 2.0, 16.7, 2.5, "center")}
 MIX = {"car": 0.35, "twowheeler": 0.40, "auto": 0.18, "bus": 0.07}
 
 # total vehicles/hour entering from each approach
