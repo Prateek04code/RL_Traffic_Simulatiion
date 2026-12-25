@@ -3,7 +3,7 @@ import csv
 import os
 
 import spec
-from metrics import MetricLogger
+from evaluate import AmbulanceMetrics
 from sim.demand import SCENARIOS
 from sim.sumo_env import SumoTrafficEnv
 
@@ -102,11 +102,16 @@ CONTROLLERS = {
 }
 
 
-def run(controller_name, scenario, seed, duration, gui=False):
-    env = SumoTrafficEnv(scenario=scenario, duration=duration, gui=gui)
+def run(controller_name, scenario, seed, duration, gui=False, ambulance=0):
+    env = SumoTrafficEnv(
+        scenario=scenario,
+        duration=duration,
+        gui=gui,
+        ambulance_prob=float(ambulance),
+    )
     try:
         env.reset(seed=seed)
-        metrics = MetricLogger(env)
+        metrics = AmbulanceMetrics(env)
         controller = CONTROLLERS[controller_name](env)
         done = False
         while not done:
@@ -119,11 +124,9 @@ def run(controller_name, scenario, seed, duration, gui=False):
     return {
         "model": controller_name,
         "scenario": scenario,
-        "ambulance": 0,
+        "ambulance": ambulance,
         "seed": seed,
         **result,
-        "amb_delay": "",
-        "recovery_time": "",
     }
 
 
@@ -139,6 +142,14 @@ def main():
         default="all",
         help="controller to run (default: all)",
     )
+    parser.add_argument(
+        "--ambulance",
+        nargs="+",
+        type=int,
+        choices=[0, 1],
+        default=[0, 1],
+        help="ambulance modes: 0 and/or 1 (default: both)",
+    )
     args = parser.parse_args()
 
     invalid_scenarios = set(args.scenarios) - set(SCENARIOS)
@@ -152,15 +163,24 @@ def main():
         if args.controller == "all"
         else [args.controller]
     )
+    ambulance_values = list(dict.fromkeys(args.ambulance))
     with open(path, "w", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=spec.CSV_COLUMNS)
         writer.writeheader()
         for scenario in args.scenarios:
             for seed in args.seeds:
                 for controller_name in controller_names:
-                    writer.writerow(
-                        run(controller_name, scenario, seed, args.duration, args.gui)
-                    )
+                    for ambulance in ambulance_values:
+                        writer.writerow(
+                            run(
+                                controller_name,
+                                scenario,
+                                seed,
+                                args.duration,
+                                args.gui,
+                                ambulance,
+                            )
+                        )
 
 
 if __name__ == "__main__":
