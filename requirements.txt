@@ -4,3 +4,6 @@ tensorboard
 eclipse-sumo
 traci
 sumolib
+pandas
+matplotlib
+pytest
