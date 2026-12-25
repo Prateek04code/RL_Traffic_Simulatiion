@@ -16,10 +16,6 @@ def _approach_from_incoming(lane):
     return lane.split("2C_", 1)[0].upper()
 
 
-def _approach_from_outgoing(lane):
-    return lane.split("2", 1)[1].split("_", 1)[0].upper()
-
-
 class FixedController:
     def __init__(self, env):
         pass
@@ -73,7 +69,7 @@ class MaxPressureController:
             incoming_lane = link[0][0]
             outgoing_lane = link[0][1]
             self.incoming[_approach_from_incoming(incoming_lane)].add(incoming_lane)
-            self.outgoing[_approach_from_outgoing(outgoing_lane)].add(outgoing_lane)
+            self.outgoing[_approach_from_incoming(incoming_lane)].add(outgoing_lane)
 
     def _pressure(self, approach):
         incoming = sum(
