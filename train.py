@@ -3,7 +3,7 @@ from stable_baselines3 import DQN, PPO
 from stable_baselines3.common.env_checker import check_env
 from stable_baselines3.common.evaluation import evaluate_policy
 from stable_baselines3.common.monitor import Monitor
-from dummy_env import DummyTrafficEnv as TrafficEnv  # later: B's SUMO env
+from sim.sumo_env import SumoTrafficEnv as TrafficEnv
 
 p = argparse.ArgumentParser()
 p.add_argument("--algo", choices=["dqn", "ppo"], required=True)
@@ -11,7 +11,10 @@ p.add_argument("--steps", type=int, default=50_000)
 p.add_argument("--seed", type=int, default=0)
 a = p.parse_args()
 
-check_env(TrafficEnv())
+test_env = TrafficEnv()
+check_env(test_env)
+test_env.close()
+
 env = Monitor(TrafficEnv())
 common = dict(policy="MlpPolicy", env=env, gamma=0.99, seed=a.seed, verbose=1,
               tensorboard_log="logs", device="cpu",
